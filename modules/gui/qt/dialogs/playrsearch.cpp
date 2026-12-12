@@ -74,7 +74,12 @@ static bool parseOptionalField( const QString &text, const QString &field,
 }
 
 PlayrSearchDialog::PlayrSearchDialog( intf_thread_t *_p_intf )
-    : QVLCDialog( (QWidget *)_p_intf->p_sys->p_mi, _p_intf ),
+    /* No parent widget, like the other DialogsProvider-killed
+     * singletons (QVLCFrame uses QWidget(NULL)): MainInterface is
+     * deleted before DialogsProvider::killInstance(), and a parent
+     * here would make QObject destroy this dialog first, leaving
+     * Singleton::m_instance dangling for the second delete. */
+    : QVLCDialog( NULL, _p_intf ),
       captureProcess( NULL ), captureKind( CaptureNone ),
       serveProcess( NULL ), serveKind( ServeNone ), servePlayed( false )
 {
